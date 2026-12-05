@@ -9,9 +9,40 @@ from app.rag.pipelines.multi_query_rag import MultiQueryRAG
 from app.rag.pipelines.rag_fusion import RAGFusion
 from app.rag.pipelines.router_rag import RouterRAG
 from app.rag.pipelines.evaluation_aware_rag import EvaluationAwareRAG
-_PIPELINES={p.id:p for p in [VectorRAG(),BM25RAG(),HybridRAG(),RerankedHybridRAG(),ParentChildRAG(),SectionAwareMedicalRAG(),MetadataFilteredRAG(),MultiQueryRAG(),RAGFusion(),RouterRAG(),EvaluationAwareRAG()]}
+
+_PIPELINES = {
+    p.id: p
+    for p in [
+        VectorRAG(),
+        BM25RAG(),
+        HybridRAG(),
+        RerankedHybridRAG(),
+        ParentChildRAG(),
+        SectionAwareMedicalRAG(),
+        MetadataFilteredRAG(),
+        MultiQueryRAG(),
+        RAGFusion(),
+        RouterRAG(),
+        EvaluationAwareRAG(),
+    ]
+}
+
+
 def get_pipeline(pid):
-    if pid not in _PIPELINES: raise KeyError(f'Pipeline not implemented: {pid}')
+    if pid not in _PIPELINES:
+        raise KeyError(f"Pipeline not implemented: {pid}")
     return _PIPELINES[pid]
+
+
 def list_pipelines():
-    return [{'id':p.id,'name':p.name,'description':p.description,'implemented':True,'supports_reranking':getattr(p,'supports_reranking',False),'experimental':getattr(p,'experimental',False)} for p in _PIPELINES.values()]
+    return [
+        {
+            "id": p.id,
+            "name": p.name,
+            "description": p.description,
+            "implemented": True,
+            "supports_reranking": getattr(p, "supports_reranking", False),
+            "experimental": getattr(p, "experimental", False),
+        }
+        for p in _PIPELINES.values()
+    ]

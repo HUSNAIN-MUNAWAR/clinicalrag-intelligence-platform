@@ -27,7 +27,9 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFEST = ROOT / "scripts" / "open_medical_sources.json"
-USER_AGENT = "ClinicalRAG-Portfolio-CorpusDownloader/1.0 (+educational portfolio project)"
+USER_AGENT = (
+    "ClinicalRAG-Portfolio-CorpusDownloader/1.0 (+educational portfolio project)"
+)
 TEXT_EXTENSIONS = {".xml", ".nxml", ".txt"}
 
 
@@ -128,7 +130,9 @@ def download_direct_file(
 
 
 def resolve_medlineplus_latest(source: dict[str, Any], timeout: int) -> tuple[str, str]:
-    html = download_bytes(source["source_url"], timeout).decode("utf-8", errors="ignore")
+    html = download_bytes(source["source_url"], timeout).decode(
+        "utf-8", errors="ignore"
+    )
     candidates = re.findall(r'href="([^"]*mplus_topics_[0-9-]+\.zip)"', html)
     if not candidates:
         candidates = re.findall(r'href="([^"]*mplus_topics_[0-9-]+\.xml)"', html)
@@ -154,7 +158,9 @@ def download_medlineplus_latest(
         archive_path = source_dir / filename
         write_file(archive_path, content, force)
         with zipfile.ZipFile(archive_path) as archive:
-            xml_names = [name for name in archive.namelist() if name.lower().endswith(".xml")]
+            xml_names = [
+                name for name in archive.namelist() if name.lower().endswith(".xml")
+            ]
             if not xml_names:
                 raise RuntimeError("MedlinePlus archive did not contain XML.")
             extracted_name = xml_names[0]
@@ -165,7 +171,13 @@ def download_medlineplus_latest(
         write_file(xml_path, content, force)
 
     return [
-        record_file(source, source["name"], url, xml_path, notes=f"Resolved latest file from {source['source_url']}")
+        record_file(
+            source,
+            source["name"],
+            url,
+            xml_path,
+            notes=f"Resolved latest file from {source['source_url']}",
+        )
     ]
 
 
@@ -211,7 +223,11 @@ def download_openfda_drug_labels(
     output: list[DownloadedFile] = []
     for index, record in enumerate(records, start=1):
         openfda = record.get("openfda") or {}
-        brand = (openfda.get("brand_name") or openfda.get("generic_name") or [f"openFDA label {index}"])[0]
+        brand = (
+            openfda.get("brand_name")
+            or openfda.get("generic_name")
+            or [f"openFDA label {index}"]
+        )[0]
         set_id = record.get("set_id") or record.get("id") or str(index)
         title = f"{brand} drug label"
         payload = {
@@ -226,20 +242,28 @@ def download_openfda_drug_labels(
         }
         filename = f"{index:03d}_{slugify(str(brand))}_{slugify(str(set_id))}.json"
         path = target_dir / source["id"] / filename
-        write_file(path, json.dumps(payload, ensure_ascii=True, indent=2).encode("utf-8"), force)
+        write_file(
+            path,
+            json.dumps(payload, ensure_ascii=True, indent=2).encode("utf-8"),
+            force,
+        )
         output.append(record_file(source, title, url, path, notes="openFDA API result"))
     return output
 
 
 def csv_rows_from_url(url: str, timeout: int):
     with request_url(url, timeout) as response:
-        wrapper = io.TextIOWrapper(response, encoding="utf-8", errors="ignore", newline="")
+        wrapper = io.TextIOWrapper(
+            response, encoding="utf-8", errors="ignore", newline=""
+        )
         reader = csv.reader(wrapper)
         for row in reader:
             yield row
 
 
-def safe_extract_text_members(archive_path: Path, destination: Path, force: bool) -> list[Path]:
+def safe_extract_text_members(
+    archive_path: Path, destination: Path, force: bool
+) -> list[Path]:
     extracted: list[Path] = []
     destination.mkdir(parents=True, exist_ok=True)
     with tarfile.open(archive_path, "r:gz") as archive:
@@ -325,7 +349,9 @@ def download_pmc_oa_articles(
         package_file = packages_dir / f"{pmcid}.tar.gz"
         try:
             write_file(package_file, download_bytes(package_url, timeout), force)
-            extracted = safe_extract_text_members(package_file, articles_dir / pmcid, force)
+            extracted = safe_extract_text_members(
+                package_file, articles_dir / pmcid, force
+            )
         except (urllib.error.URLError, tarfile.TarError, OSError) as exc:
             print(f"WARNING: skipped {pmcid}: {exc}")
             continue
@@ -357,7 +383,11 @@ def download_source(
     timeout: int,
     force: bool,
 ) -> list[DownloadedFile]:
-    limit = limit_override if limit_override is not None else int(source.get("limit_default", 1))
+    limit = (
+        limit_override
+        if limit_override is not None
+        else int(source.get("limit_default", 1))
+    )
     downloader = source["downloader"]
     if downloader == "medlineplus_latest":
         return download_medlineplus_latest(source, target_dir, timeout, force)
@@ -368,7 +398,9 @@ def download_source(
     if downloader in {"direct_pages", "direct_files"}:
         output: list[DownloadedFile] = []
         for item in source.get("urls", [])[:limit]:
-            output.append(download_direct_file(source, target_dir, item, timeout, force))
+            output.append(
+                download_direct_file(source, target_dir, item, timeout, force)
+            )
             time.sleep(0.2)
         return output
     if downloader == "none":
@@ -376,8 +408,14 @@ def download_source(
     raise ValueError(f"Unknown downloader: {downloader}")
 
 
-def selected_sources(manifest: dict[str, Any], args: argparse.Namespace) -> list[dict[str, Any]]:
-    requested = {x.strip() for x in args.sources.split(",") if x.strip()} if args.sources else None
+def selected_sources(
+    manifest: dict[str, Any], args: argparse.Namespace
+) -> list[dict[str, Any]]:
+    requested = (
+        {x.strip() for x in args.sources.split(",") if x.strip()}
+        if args.sources
+        else None
+    )
     sources = []
     for source in manifest["sources"]:
         if requested and source["id"] not in requested:
@@ -390,7 +428,9 @@ def selected_sources(manifest: dict[str, Any], args: argparse.Namespace) -> list
     return sources
 
 
-def write_outputs(target_dir: Path, manifest: dict[str, Any], rows: list[DownloadedFile]) -> None:
+def write_outputs(
+    target_dir: Path, manifest: dict[str, Any], rows: list[DownloadedFile]
+) -> None:
     metadata_dir = target_dir / "metadata"
     metadata_dir.mkdir(parents=True, exist_ok=True)
     ledger_path = metadata_dir / "download_manifest.jsonl"
@@ -406,7 +446,9 @@ def write_outputs(target_dir: Path, manifest: dict[str, Any], rows: list[Downloa
         "sources": sorted({item.source_id for item in rows}),
         "ledger": str(ledger_path.relative_to(ROOT)),
     }
-    (metadata_dir / "source_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    (metadata_dir / "source_summary.json").write_text(
+        json.dumps(summary, indent=2), encoding="utf-8"
+    )
 
     attribution_lines = [
         "# Open Medical Corpus Attribution",
@@ -433,19 +475,36 @@ def write_outputs(target_dir: Path, manifest: dict[str, Any], rows: list[Downloa
                 "",
             ]
         )
-    (target_dir / "ATTRIBUTION.md").write_text("\n".join(attribution_lines), encoding="utf-8")
+    (target_dir / "ATTRIBUTION.md").write_text(
+        "\n".join(attribution_lines), encoding="utf-8"
+    )
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Download a bounded, license-aware open medical corpus.")
+    parser = argparse.ArgumentParser(
+        description="Download a bounded, license-aware open medical corpus."
+    )
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     parser.add_argument("--target-dir", type=Path)
-    parser.add_argument("--profile", choices=["portfolio", "commercial", "all"], default="portfolio")
-    parser.add_argument("--sources", help="Comma-separated source ids. Overrides enabled/profile filtering.")
-    parser.add_argument("--limit", type=int, help="Override per-source document limit where applicable.")
+    parser.add_argument(
+        "--profile", choices=["portfolio", "commercial", "all"], default="portfolio"
+    )
+    parser.add_argument(
+        "--sources",
+        help="Comma-separated source ids. Overrides enabled/profile filtering.",
+    )
+    parser.add_argument(
+        "--limit", type=int, help="Override per-source document limit where applicable."
+    )
     parser.add_argument("--timeout", type=int, default=90)
-    parser.add_argument("--force", action="store_true", help="Overwrite existing files.")
-    parser.add_argument("--dry-run", action="store_true", help="Print selected sources without downloading.")
+    parser.add_argument(
+        "--force", action="store_true", help="Overwrite existing files."
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print selected sources without downloading.",
+    )
     return parser.parse_args()
 
 
@@ -467,7 +526,9 @@ def main() -> None:
     for source in sources:
         print(f"\nDownloading {source['id']}...")
         try:
-            files = download_source(source, target_dir / "raw", args.limit, args.timeout, args.force)
+            files = download_source(
+                source, target_dir / "raw", args.limit, args.timeout, args.force
+            )
         except Exception as exc:
             print(f"ERROR: {source['id']} failed: {exc}")
             continue
@@ -475,7 +536,9 @@ def main() -> None:
         print(f"Downloaded {len(files)} files from {source['id']}.")
 
     write_outputs(target_dir, manifest, downloaded)
-    print(f"\nDone. {len(downloaded)} files registered in {target_dir / 'metadata' / 'download_manifest.jsonl'}")
+    print(
+        f"\nDone. {len(downloaded)} files registered in {target_dir / 'metadata' / 'download_manifest.jsonl'}"
+    )
 
 
 if __name__ == "__main__":

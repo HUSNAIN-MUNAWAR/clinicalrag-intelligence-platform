@@ -1,2 +1,6 @@
-class ClinicalRAGError(Exception): pass
-class UnsupportedParserError(ClinicalRAGError): pass
+class ClinicalRAGError(Exception):
+    pass
+
+
+class UnsupportedParserError(ClinicalRAGError):
+    pass

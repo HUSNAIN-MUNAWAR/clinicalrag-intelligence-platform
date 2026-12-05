@@ -70,9 +70,9 @@
     "latency_breakdown": {
       "generation_ms": 0.04,
       "rerank_ms": 0,
-      "retrieval_ms": 3982.6,
+      "retrieval_ms": 3816.77,
       "safety_ms": 0,
-      "total_ms": 3984.99
+      "total_ms": 3822.28
     },
     "model_used": "retrieval-only-extractive",
     "pipeline_used": "hybrid",
@@ -85,19 +85,19 @@
     "retrieved_chunks": [
       {
         "bm25_score": 0.9999999996935144,
-        "chunk_id": "be177053-7bf3-4d14-bb9b-8804932ad4a8",
-        "document_id": "d07367ea-e2ae-420a-9a01-23852a631935",
+        "chunk_id": "55bec386-9c05-4924-a6cd-b9ea37bcbc1a",
+        "document_id": "e8992485-2385-47a0-8e9b-250d42253c26",
         "metadata": {
           "doc_type": "txt",
           "license": "CC-BY-4.0-demo",
           "medical_category": "health_topic",
           "publication_type": "health_topic",
-          "source_id": "96d7d954-5154-4927-997c-a079554d22a9",
+          "source_id": "18888633-33e9-42c7-9351-b8a77b067851",
           "source_name": "Demo Medical Corpus",
           "topic": "Hypertension Overview",
           "year": 2026
         },
-        "parent_id": "a5bcb39e-e29a-4b0a-9d63-c8490d6a6ba3",
+        "parent_id": "5a885d40-fc6b-4273-a818-6caf1da89231",
         "reason": "Selected by weighted fusion of vector and BM25 retrieval.",
         "reranker_score": null,
         "score": 0.9999999991243628,
@@ -109,19 +109,19 @@
       },
       {
         "bm25_score": 0.05992933839830805,
-        "chunk_id": "85b7da83-1da1-4d70-ad3d-2650d581df48",
-        "document_id": "d07367ea-e2ae-420a-9a01-23852a631935",
+        "chunk_id": "c68a14fe-2529-46bf-b257-320b15b936e5",
+        "document_id": "e8992485-2385-47a0-8e9b-250d42253c26",
         "metadata": {
           "doc_type": "txt",
           "license": "CC-BY-4.0-demo",
           "medical_category": "health_topic",
           "publication_type": "health_topic",
-          "source_id": "96d7d954-5154-4927-997c-a079554d22a9",
+          "source_id": "18888633-33e9-42c7-9351-b8a77b067851",
           "source_name": "Demo Medical Corpus",
           "topic": "Hypertension Overview",
           "year": 2026
         },
-        "parent_id": "baf453aa-a09c-4e5b-b092-6342fbb03db7",
+        "parent_id": "9f8951bd-073a-4158-b727-05d350cccf63",
         "reason": "Selected by weighted fusion of vector and BM25 retrieval.",
         "reranker_score": null,
         "score": 0.4072602229134889,
@@ -133,19 +133,19 @@
       },
       {
         "bm25_score": 0.0,
-        "chunk_id": "aeca748a-df72-4d2f-ad00-f2ce06d87cc2",
-        "document_id": "d07367ea-e2ae-420a-9a01-23852a631935",
+        "chunk_id": "8a471409-2960-4499-89e0-ba25aedc14ee",
+        "document_id": "e8992485-2385-47a0-8e9b-250d42253c26",
         "metadata": {
           "doc_type": "txt",
           "license": "CC-BY-4.0-demo",
           "medical_category": "health_topic",
           "publication_type": "health_topic",
-          "source_id": "96d7d954-5154-4927-997c-a079554d22a9",
+          "source_id": "18888633-33e9-42c7-9351-b8a77b067851",
           "source_name": "Demo Medical Corpus",
           "topic": "Hypertension Overview",
           "year": 2026
         },
-        "parent_id": "a7de600e-cb67-4fd9-ba43-2fbc9123c6fb",
+        "parent_id": "29eba467-0cdc-46a9-9bdd-2f0449f8c893",
         "reason": "Selected by weighted fusion of vector and BM25 retrieval.",
         "reranker_score": null,
         "score": 0.3964044185525574,
@@ -157,19 +157,19 @@
       },
       {
         "bm25_score": null,
-        "chunk_id": "501a56ca-0fff-445c-8af1-b6cf67e6a818",
-        "document_id": "d07367ea-e2ae-420a-9a01-23852a631935",
+        "chunk_id": "e8b7240e-f35e-484e-93ad-bd7890d7dc15",
+        "document_id": "e8992485-2385-47a0-8e9b-250d42253c26",
         "metadata": {
           "doc_type": "txt",
           "license": "CC-BY-4.0-demo",
           "medical_category": "health_topic",
           "publication_type": "health_topic",
-          "source_id": "96d7d954-5154-4927-997c-a079554d22a9",
+          "source_id": "18888633-33e9-42c7-9351-b8a77b067851",
           "source_name": "Demo Medical Corpus",
           "topic": "Hypertension Overview",
           "year": 2026
         },
-        "parent_id": "025fac39-900c-4e6d-a467-41bfa5eebd37",
+        "parent_id": "6e3dd7b4-833d-40b8-b25e-e797884b30eb",
         "reason": "Selected by weighted fusion of vector and BM25 retrieval.",
         "reranker_score": null,
         "score": 0.3272692275818536,
@@ -181,19 +181,19 @@
       },
       {
         "bm25_score": null,
-        "chunk_id": "e068cce7-3cb7-47e9-8cca-0dc3934e9fc5",
-        "document_id": "d07367ea-e2ae-420a-9a01-23852a631935",
+        "chunk_id": "d9f356c9-7010-4da1-9318-7d8359aa7030",
+        "document_id": "e8992485-2385-47a0-8e9b-250d42253c26",
         "metadata": {
           "doc_type": "txt",
           "license": "CC-BY-4.0-demo",
           "medical_category": "health_topic",
           "publication_type": "health_topic",
-          "source_id": "96d7d954-5154-4927-997c-a079554d22a9",
+          "source_id": "18888633-33e9-42c7-9351-b8a77b067851",
           "source_name": "Demo Medical Corpus",
           "topic": "Hypertension Overview",
           "year": 2026
         },
-        "parent_id": "6ba0bc18-c4c2-4ab8-9293-c2ff7c853ff8",
+        "parent_id": "a23c17be-1a7d-4355-8d2c-619931081b19",
         "reason": "Selected by weighted fusion of vector and BM25 retrieval.",
         "reranker_score": null,
         "score": 0.27007512548520335,
@@ -284,7 +284,7 @@
         "rerank_ms": 0,
         "retrieval_ms": 0,
         "safety_ms": 0,
-        "total_ms": 7.0
+        "total_ms": 7.78
       },
       "model_used": "none",
       "pipeline_used": "hybrid",

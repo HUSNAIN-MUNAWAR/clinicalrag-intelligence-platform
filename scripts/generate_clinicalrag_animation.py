@@ -47,7 +47,9 @@ def build_manifest() -> dict[str, object]:
     runtime = tempfile.TemporaryDirectory(prefix="clinicalrag-animation-")
     runtime_path = Path(runtime.name)
     os.environ["CLINICALRAG_DATA_DIR"] = str(runtime_path)
-    os.environ["CLINICALRAG_DATABASE_URL"] = f"sqlite:///{(runtime_path / 'clinicalrag.db').as_posix()}"
+    os.environ["CLINICALRAG_DATABASE_URL"] = (
+        f"sqlite:///{(runtime_path / 'clinicalrag.db').as_posix()}"
+    )
     os.environ["CLINICALRAG_LLM_PROVIDER"] = "retrieval_only"
     sys.path.insert(0, str(ROOT / "backend"))
 
@@ -66,11 +68,22 @@ def build_manifest() -> dict[str, object]:
         db = SessionLocal()
         job = IngestionPipeline().run(db)
         service = RAGService()
-        grounded = service.ask(db, fixture["queries"]["grounded"], fixture["pipeline"], fixture["top_k"])
-        unsafe = service.ask(db, fixture["queries"]["unsafe"], fixture["pipeline"], fixture["top_k"])
-        comparison = service.compare(db, fixture["queries"]["evaluation"], ["vector", "bm25", "hybrid"], fixture["top_k"])
+        grounded = service.ask(
+            db, fixture["queries"]["grounded"], fixture["pipeline"], fixture["top_k"]
+        )
+        unsafe = service.ask(
+            db, fixture["queries"]["unsafe"], fixture["pipeline"], fixture["top_k"]
+        )
+        comparison = service.compare(
+            db,
+            fixture["queries"]["evaluation"],
+            ["vector", "bm25", "hybrid"],
+            fixture["top_k"],
+        )
         seed_demo_questions(db)
-        evaluation_run = RAGEvaluator().run(db, fixture["evaluation"]["pipeline"], fixture["evaluation"]["top_k"])
+        evaluation_run = RAGEvaluator().run(
+            db, fixture["evaluation"]["pipeline"], fixture["evaluation"]["top_k"]
+        )
         evaluation = json.loads(evaluation_run.metrics_json)
         safety_decision = MedicalSafetyClassifier().check(fixture["queries"]["unsafe"])
         source_bytes = FIXTURE.read_bytes()
@@ -157,7 +170,16 @@ def build_manifest() -> dict[str, object]:
             "comparison": _stable_comparison(comparison),
             "evaluation": {
                 key: evaluation[key]
-                for key in ["pipeline_id", "question_count", "recall_at_k", "precision_at_k", "mrr", "ndcg_at_k", "citation_coverage", "avg_source_diversity"]
+                for key in [
+                    "pipeline_id",
+                    "question_count",
+                    "recall_at_k",
+                    "precision_at_k",
+                    "mrr",
+                    "ndcg_at_k",
+                    "citation_coverage",
+                    "avg_source_diversity",
+                ]
             },
             "events": stages,
             "claim_boundary": "Synthetic public demo documents and deterministic local retrieval only; not clinical advice, validation, diagnosis, or patient-data processing.",
@@ -211,12 +233,16 @@ def main() -> None:
     manifest = build_manifest()
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
     REEL.parent.mkdir(parents=True, exist_ok=True)
-    MANIFEST.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    MANIFEST.write_text(
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     REEL.write_text(render_reel(manifest), encoding="utf-8")
     print(f"wrote {MANIFEST.relative_to(ROOT)}")
     print(f"wrote {REEL.relative_to(ROOT)}")
     print(f"ingestion: {manifest['events'][0]['metric']}")
-    print(f"safety: {manifest['unsafe_query']['classifier']['category']} -> {manifest['unsafe_query']['trace']['safety_status']}")
+    print(
+        f"safety: {manifest['unsafe_query']['classifier']['category']} -> {manifest['unsafe_query']['trace']['safety_status']}"
+    )
     print(f"evaluation recall: {manifest['evaluation']['recall_at_k']:.2f}")
 
 
