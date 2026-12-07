@@ -32,8 +32,10 @@ class RAGEvaluator:
                     "retrieved_count": len(chunks),
                 }
             )
+
         def avg(key: str) -> float:
             return sum(r[key] for r in rows) / max(len(rows), 1)
+
         metrics = {
             "pipeline_id": pipeline_id,
             "question_count": len(rows),
