@@ -2,19 +2,45 @@
 import { useEffect, useState } from 'react';
 import { apiGet, apiPost, endpoints } from '@/lib/api';
 import type { Pipeline, RagAnswer } from '@/types/api';
+import { EmptyState, ErrorState, LoadingState } from '@/components/AsyncState';
 
 export default function Playground() {
   const [pipelines, setPipelines] = useState<Pipeline[]>([]);
   const [q, setQ] = useState('What are common symptoms of hypertension?');
   const [pid, setPid] = useState('hybrid');
   const [ans, setAns] = useState<RagAnswer | null>(null);
+  const [pipelineError, setPipelineError] = useState<string | null>(null);
+  const [askError, setAskError] = useState<string | null>(null);
+  const [isAsking, setIsAsking] = useState(false);
 
   useEffect(() => {
-    apiGet<Pipeline[]>(endpoints.pipelines).then(setPipelines);
+    let active = true;
+    apiGet<Pipeline[]>(endpoints.pipelines)
+      .then((items) => {
+        if (active) setPipelines(items);
+      })
+      .catch((error: unknown) => {
+        if (active) setPipelineError(error instanceof Error ? error.message : 'Unable to load retrieval pipelines.');
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function ask() {
-    setAns(await apiPost<RagAnswer>(endpoints.ragAsk, { question: q, pipeline_id: pid, top_k: 6, safety_mode: true }));
+    const question = q.trim();
+    if (!question || isAsking) return;
+
+    setIsAsking(true);
+    setAskError(null);
+    setAns(null);
+    try {
+      setAns(await apiPost<RagAnswer>(endpoints.ragAsk, { question, pipeline_id: pid, top_k: 6, safety_mode: true }));
+    } catch (error: unknown) {
+      setAskError(error instanceof Error ? error.message : 'Unable to retrieve a citation-grounded answer.');
+    } finally {
+      setIsAsking(false);
+    }
   }
 
   return (
@@ -30,7 +56,12 @@ export default function Playground() {
             </option>
           ))}
         </select>
-        <button className="btn" onClick={ask}>Ask with citations</button>
+        {pipelineError && <ErrorState message={pipelineError} />}
+        <button className="btn" onClick={ask} disabled={isAsking || !q.trim()} aria-busy={isAsking}>
+          {isAsking ? 'Retrieving evidence…' : 'Ask with citations'}
+        </button>
+        {isAsking && <LoadingState label="Retrieving evidence and building citations…" />}
+        {askError && <ErrorState message={askError} />}
       </div>
       {ans && (
         <div className="card mt-6 p-6">
@@ -40,12 +71,12 @@ export default function Playground() {
           <p className="mt-4 whitespace-pre-wrap">{ans.answer}</p>
           <h3 className="mt-6 font-semibold">Citations</h3>
           <div className="mt-2 space-y-2">
-            {ans.citations.map((c) => (
-              <div key={c.citation_id} className="rounded-xl border p-3 text-sm">
-                <b>{c.citation_id}</b> {c.title} - {c.section}
-                <div className="text-slate-500">{c.quote}</div>
-              </div>
-            ))}
+            {ans.citations.length > 0 ? ans.citations.map((c) => (
+                <div key={c.citation_id} className="rounded-xl border p-3 text-sm">
+                  <b>{c.citation_id}</b> {c.title} - {c.section}
+                  <div className="text-slate-500">{c.quote}</div>
+                </div>
+              )) : <EmptyState message="No citations were returned. Treat this response as ungrounded and verify the indexed sources." />}
           </div>
           <h3 className="mt-6 font-semibold">Retrieved evidence</h3>
           <pre className="mt-2 max-h-96 overflow-auto rounded-xl bg-slate-950 p-4 text-xs text-slate-100">
