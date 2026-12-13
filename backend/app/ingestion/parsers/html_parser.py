@@ -9,7 +9,7 @@ class HtmlParser(BaseParser):
     def parse(self, path):
         raw = Path(path).read_text(encoding="utf-8", errors="ignore")
         try:
-            from bs4 import BeautifulSoup
+            from bs4 import BeautifulSoup  # type: ignore[import-not-found]
 
             soup = BeautifulSoup(raw, "html.parser")
             for t in soup(["script", "style", "nav", "footer"]):

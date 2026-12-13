@@ -1,5 +1,6 @@
 import httpx
 from app.core.config import settings
+from app.schemas.common import Citation
 
 SYSTEM = "You are ClinicalRAG. Use only provided evidence. Refuse diagnosis, dosage, prescription, emergency, and personal medical advice. Include citation IDs."
 
@@ -91,18 +92,28 @@ class LLMProvider:
         self.extractive = ExtractiveAnswerer()
 
     def generate_grounded_answer(
-        self, question: str, retrieved: list[dict], citations: list
+        self, question: str, retrieved: list[dict], citations: list[Citation]
     ) -> str:
-        if not retrieved:
+        if not retrieved or not citations:
             return "I could not find enough indexed evidence to answer with citations. Please ingest open medical sources first."
-        # Retrieval-only deterministic answer. It quotes/condenses retrieved evidence and always cites IDs.
+        # Retrieval-only deterministic answer. It quotes/condenses retrieved evidence
+        # and uses the IDs assigned by CitationBuilder rather than assuming that
+        # retrieval order and citation order are always identical.
+        citation_by_chunk = {
+            citation.chunk_id: citation.citation_id for citation in citations
+        }
         parts = []
-        for i, item in enumerate(retrieved[:3], 1):
+        for item in retrieved[:3]:
+            citation_id = citation_by_chunk.get(str(item.get("chunk_id", "")))
+            if not citation_id:
+                continue
             txt = " ".join((item.get("text") or "").split())
             sentence = next(
                 (p.strip() for p in txt.split(". ") if len(p.strip()) > 45), txt[:240]
             )
-            parts.append(f"{sentence} [C{i}]")
+            parts.append(f"{sentence} [{citation_id}]")
+        if not parts:
+            return "I could not find enough indexed evidence to answer with citations. Please ingest open medical sources first."
         return (
             "Based only on the retrieved educational sources: "
             + " ".join(parts)

@@ -6,7 +6,7 @@ class PdfParser(BaseParser):
     supported_extensions = (".pdf",)
 
     def parse(self, path):
-        from pypdf import PdfReader
+        from pypdf import PdfReader  # type: ignore[import-not-found]
 
         reader = PdfReader(path)
         parts = []

@@ -96,7 +96,7 @@ class RAGService:
             question, result.retrieved, citations
         )
         generation_ms = (time.perf_counter() - gt0) * 1000
-        citation_coverage = 1.0 if citations and "[C" in answer else 0.0
+        citation_coverage = self.citations.citation_coverage(answer, citations)
         risk = (
             "low"
             if citation_coverage >= 0.8 and len(citations) >= 2

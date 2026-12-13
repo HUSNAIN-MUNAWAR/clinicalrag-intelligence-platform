@@ -9,9 +9,13 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
 )
-from sqlalchemy.orm import declarative_base, relationship
+from sqlalchemy.orm import DeclarativeBase, relationship
 
-Base = declarative_base()
+
+class Base(DeclarativeBase):
+    """Typed SQLAlchemy declarative base shared by all database models."""
+
+    pass
 
 
 class Source(Base):

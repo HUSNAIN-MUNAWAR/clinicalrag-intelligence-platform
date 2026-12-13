@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 import uuid
+from typing import Any
 
 import numpy as np
 
@@ -77,7 +78,7 @@ class EmbeddingService:
             value = np.asarray(out, dtype=np.float32).tolist()
             self.cache[key] = value
             return value
-        v = np.zeros(self.dim, dtype=np.float32)
+        v: np.ndarray[Any, Any] = np.zeros(self.dim, dtype=np.float32)
         for tok in [t.lower().strip(".,;:()[]") for t in text.split() if t.strip()]:
             h = int(hashlib.md5(tok.encode()).hexdigest(), 16)
             v[h % self.dim] += 1.0

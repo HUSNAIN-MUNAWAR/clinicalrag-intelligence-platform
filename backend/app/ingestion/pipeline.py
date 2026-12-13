@@ -43,15 +43,15 @@ class IngestionPipeline:
             adapter = DemoSourceAdapter()
             return adapter.download(settings.raw_dir).files
         if source.source_type == "medlineplus":
-            adapter = MedlinePlusAdapter()
+            medline_adapter = MedlinePlusAdapter()
             if source.url:
-                adapter.url = source.url
-            return adapter.download(settings.raw_dir).files
+                medline_adapter.url = source.url
+            return medline_adapter.download(settings.raw_dir).files
         if source.source_type == "pmc_oa":
-            adapter = PMCOAAdapter()
+            pmc_adapter = PMCOAAdapter()
             if source.url:
-                adapter.oa_file_list = source.url
-            return adapter.download(settings.raw_dir).files
+                pmc_adapter.oa_file_list = source.url
+            return pmc_adapter.download(settings.raw_dir).files
         if source.raw_path:
             p = Path(source.raw_path)
             if p.is_dir():
