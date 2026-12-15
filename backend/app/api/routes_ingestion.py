@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.db.models import IngestionJob, Source
 from app.schemas.ingestion import IngestionStartRequest, IngestionJobResponse
+from app.schemas.sources import SUPPORTED_SOURCE_TYPES
 from app.ingestion.pipeline import IngestionPipeline
 
 router = APIRouter(prefix="/ingestion", tags=["ingestion"])
@@ -15,11 +16,15 @@ def start_ingestion(payload: IngestionStartRequest, db: Session = Depends(get_db
     # An omitted source_id intentionally selects the documented demo shortcut.
     # An explicit id must, however, identify a real source; otherwise silently
     # ingesting the demo corpus masks a caller/configuration error.
-    if (
-        payload.source_id
-        and not db.query(Source).filter(Source.id == payload.source_id).first()
-    ):
+    source = (
+        db.query(Source).filter(Source.id == payload.source_id).first()
+        if payload.source_id
+        else None
+    )
+    if payload.source_id and not source:
         raise HTTPException(404, "source not found")
+    if source and source.source_type not in SUPPORTED_SOURCE_TYPES:
+        raise HTTPException(422, "unsupported source type")
     return IngestionPipeline().run(db, payload.source_id)
 
 
