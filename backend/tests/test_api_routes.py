@@ -30,3 +30,10 @@ def test_safety_route():
     )
     assert r.status_code == 200
     assert r.json()["allowed"] is False
+
+
+def test_ingestion_rejects_unknown_explicit_source_without_demo_fallback():
+    c = TestClient(app)
+    r = c.post("/ingestion/start", json={"source_id": "missing-source-for-test"})
+    assert r.status_code == 404
+    assert r.json()["detail"] == "source not found"
